@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Simulador de Inspección Eléctrica</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div class="bg-grid"></div>
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-icon">⚡</div>
+      <div>
+        <h1>Simulador de Inspección Eléctrica</h1>
+        <p>Práctica realista: identifica fallas, riesgos y condiciones inseguras</p>
+      </div>
+    </div>
+
+    <div class="top-actions">
+      <!--<button id="btnTeacher" class="ghost-btn" type="button">Guía docente</button>-->
+      <button id="btnReset" class="ghost-btn danger" type="button">Reiniciar</button>
+    </div>
+  </header>
+
+  <main class="app-shell">
+    <section id="screenStart" class="screen active">
+      <div class="hero-card">
+        <div class="hero-copy">
+          <!--<span class="eyebrow">Práctica simulada</span>-->
+          <h2>Actúa como inspector de seguridad eléctrica.</h2>
+          <p>
+            Recorrerás 10 escenarios de oficina y laboratorio de cómputo. En cada uno deberás
+            observar la escena, marcar hallazgos, clasificarlos, proponer una acción correctiva
+            y construir tu reporte final.
+          </p>
+
+          <form id="startForm" class="start-form">
+            <label>
+              Nombre del estudiante
+              <input id="studentName" type="text" placeholder="Escribe tu nombre" required maxlength="60" />
+            </label>
+            <label>
+              Grupo o sección
+              <input id="studentGroup" type="text" placeholder="Ej. Grupo 1" maxlength="30" />
+            </label>
+            <button class="primary-btn" type="submit">Iniciar inspección</button>
+          </form>
+        </div>
+
+        <div class="rules-card">
+          <h3>Producto esperado</h3>
+          <ul>
+            <li>Identificar hallazgos en cada imagen.</li>
+            <li>Clasificar: falla, riesgo o condición insegura.</li>
+            <li>Asignar prioridad: alta, media o baja.</li>
+            <li>Proponer una acción correctiva.</li>
+            <li>Generar un reporte final descargable.</li>
+          </ul>
+          <div class="mini-score">
+            <span>Meta</span>
+            <strong>Inspección completa</strong>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="screenPractice" class="screen">
+      <div class="status-panel">
+        <div>
+          <span class="muted">Inspector</span>
+          <strong id="playerLabel">Estudiante</strong>
+        </div>
+        <div>
+          <span class="muted">Escenario</span>
+          <strong><span id="currentScenario">1</span>/10</strong>
+        </div>
+        <div>
+          <span class="muted">Hallazgos</span>
+          <strong><span id="findingsCount">0</span></strong>
+        </div>
+      </div>
+
+      <div class="progress-track">
+        <div id="progressBar" class="progress-bar"></div>
+      </div>
+
+      <div class="practice-layout">
+        <article class="scene-card">
+          <div class="scene-top">
+            <div>
+              <span id="scenarioTitle">Escenario</span>
+              <p id="scenarioMission">Misión</p>
+            </div>
+            <button id="btnZoom" class="ghost-btn small" type="button">Ver imagen grande</button>
+          </div>
+
+          <div id="imageWrap" class="image-wrap">
+            <img id="sceneImage" src="assets/escenario_1.jpg" alt="Escenario simulado" />
+            <div id="hotspotLayer" class="hotspot-layer"></div>
+          </div>
+        </article>
+
+        <aside class="inspector-panel">
+          <div class="panel-section">
+            <h2>1. Explora la escena</h2>
+            <p>Haz clic sobre las zonas donde observes una falla, riesgo o condición insegura.</p>
+            <div id="selectedFinding" class="selected-finding empty">
+              Selecciona un hallazgo en la imagen.
+            </div>
+          </div>
+
+          <div class="panel-section">
+            <h2>2. Clasifica el hallazgo</h2>
+            <div class="classification-grid">
+              <button class="chip-btn" data-type="Falla">Falla</button>
+              <button class="chip-btn" data-type="Riesgo">Riesgo</button>
+              <button class="chip-btn" data-type="Condición insegura">Condición insegura</button>
+            </div>
+
+            <label>
+              Prioridad
+              <select id="severityInput">
+                <option value="">Selecciona prioridad</option>
+                <option value="Alta">Alta</option>
+                <option value="Media">Media</option>
+                <option value="Baja">Baja</option>
+              </select>
+            </label>
+
+            <label>
+              Acción correctiva propuesta
+              <textarea id="actionInput" rows="4" placeholder="Ej. Retirar el cable, reportar a mantenimiento, ordenar en canaleta..."></textarea>
+            </label>
+
+            <button id="btnRegister" class="primary-btn" type="button">Registrar hallazgo</button>
+          </div>
+
+          <div class="panel-section">
+            <h2>3. Bitácora del escenario</h2>
+            <div id="scenarioLog" class="scenario-log"></div>
+          </div>
+
+          <div class="nav-actions">
+            <button id="btnPrev" class="ghost-btn" type="button">Anterior</button>
+            <button id="btnNext" class="primary-btn" type="button">Siguiente escenario</button>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section id="screenResults" class="screen">
+      <div class="results-card">
+        <div class="badge-icon">📋</div>
+        <h2>Reporte de inspección</h2>
+        <p id="resultSummary"></p>
+
+        <div class="result-grid">
+          <div>
+            <span class="muted">Hallazgos registrados</span>
+            <strong id="totalFindings">0</strong>
+          </div>
+          <div>
+            <span class="muted">Prioridad alta</span>
+            <strong id="highFindings">0</strong>
+          </div>
+          <div>
+            <span class="muted">Escenarios revisados</span>
+            <strong>10/10</strong>
+          </div>
+        </div>
+
+        <div class="rubric-box">
+          <h3>Criterios de desempeño</h3>
+          <ul>
+            <li><strong>Excelente:</strong> identifica hallazgos críticos y propone acciones concretas.</li>
+            <li><strong>Bueno:</strong> identifica la mayoría de riesgos y clasifica adecuadamente.</li>
+            <li><strong>Básico:</strong> identifica riesgos visibles, pero requiere mejorar la justificación.</li>
+          </ul>
+        </div>
+
+        <div id="finalReport" class="final-report"></div>
+
+        <div class="result-actions">
+          <button id="btnDownloadCSV" class="primary-btn" type="button">Descargar CSV</button>
+          <button id="btnDownloadHTML" class="ghost-btn" type="button">Descargar reporte HTML</button>
+          <button id="btnAgain" class="ghost-btn" type="button">Realizar otra inspección</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="imageDialog" class="image-dialog">
+    <button id="btnCloseDialog" class="close-dialog" type="button">×</button>
+    <img id="dialogImage" src="assets/escenario_1.jpg" alt="Imagen ampliada del escenario" />
+  </dialog>
+
+  <dialog id="teacherDialog" class="teacher-dialog">
+    <button id="btnCloseTeacher" class="close-dialog" type="button">×</button>
+    <h2>Guía docente</h2>
+    <p>
+      Esta actividad no funciona como test tradicional. El estudiante realiza una inspección simulada:
+      observa, marca hallazgos, clasifica, prioriza y propone acciones correctivas.
+    </p>
+    <div class="teacher-note">
+      <strong>Uso sugerido:</strong> 15 a 25 minutos. Puede hacerse individualmente o en parejas.
+      Al finalizar, cada estudiante descarga su reporte y lo entrega como evidencia.
+    </div>
+    <ol>
+      <li>Indique que no busquen “adivinar”, sino justificar técnicamente.</li>
+      <li>Permita que recorran las imágenes con calma.</li>
+      <li>Use la bitácora final para retroalimentar en plenaria.</li>
+    </ol>
+  </dialog>
+
+  <script src="js/app.js"></script>
+</body>
+</html>
